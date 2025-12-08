@@ -4,9 +4,9 @@
 
 ## 🎯 PRUEBA TÉCNICA
 
-### Desarrollado para [Quasar Dynamics](https://quasardynamics.com/)
+### Desarrollado para <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">Quasar Dynamics</a>
 
-[![Quasar Dynamics](https://img.shields.io/badge/Quasar%20Dynamics-Consultoría%20Tecnológica-FF6B6B?style=for-the-badge)](https://quasardynamics.com/)
+<a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Quasar%20Dynamics-Consultoría%20Tecnológica-FF6B6B?style=for-the-badge" alt="Quasar Dynamics"></a>
 
 **API REST completa para gestión de proyectos, tareas y usuarios**  
 Desarrollada con PHP 8.2+, Symfony 7.4, JWT Authentication y Doctrine ORM
@@ -17,7 +17,7 @@ Desarrollada con PHP 8.2+, Symfony 7.4, JWT Authentication y Doctrine ORM
 
 ## 📋 Sobre esta Prueba Técnica
 
-Este proyecto ha sido desarrollado como **prueba técnica** para [**Quasar Dynamics**](https://quasardynamics.com/), una consultoría tecnológica especializada en:
+Este proyecto ha sido desarrollado como **prueba técnica** para <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">**Quasar Dynamics**</a>, una consultoría tecnológica especializada en:
 
 - 💻 **Desarrollo de software a medida** - Aplicaciones web escalables y funcionales
 - 🚀 **Innovación tecnológica** - Realidad extendida (XR), VR, AR, MR
@@ -26,7 +26,7 @@ Este proyecto ha sido desarrollado como **prueba técnica** para [**Quasar Dynam
 **Quasar Dynamics** - *Non sufficit orbis* (El mundo no es suficiente)  
 > Transformamos visión tecnológica en resultados reales.
 
-📍 **Valencia, España** | 🌐 [quasardynamics.com](https://quasardynamics.com/) | 📧 info@quasardynamics.com
+📍 **Valencia, España** | 🌐 <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">quasardynamics.com</a> | 📧 info@quasardynamics.com
 
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat&logo=php&logoColor=white)](https://www.php.net/)
 [![Symfony](https://img.shields.io/badge/Symfony-7.4-000000?style=flat&logo=symfony&logoColor=white)](https://symfony.com/)
@@ -426,7 +426,7 @@ curl -X POST http://localhost:8000/api/projects \
 
 ## 📄 Licencia
 
-Este proyecto ha sido desarrollado como **prueba técnica** para [Quasar Dynamics](https://quasardynamics.com/).
+Este proyecto ha sido desarrollado como **prueba técnica** para <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">Quasar Dynamics</a>.
 
 **Repositorio:** [github.com/AndresLabat/Project-manager-backend](https://github.com/AndresLabat/Project-manager-backend)
 
@@ -457,7 +457,7 @@ Desarrollado usando Symfony 7.4
 - 📧 **Email:** [andreslabat89@gmail.com](mailto:andreslabat89@gmail.com)
 - 💼 **LinkedIn:** [andreslabat](https://www.linkedin.com/in/andreslabat)
 
-**Prueba Técnica para:** [Quasar Dynamics](https://quasardynamics.com/)  
+**Prueba Técnica para:** <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">Quasar Dynamics</a>  
 **Tecnologías:** PHP 8.2+, Symfony 7.4, Doctrine ORM, JWT Authentication, MySQL  
 **Repositorio:** [github.com/AndresLabat/Project-manager-backend](https://github.com/AndresLabat/Project-manager-backend)
 

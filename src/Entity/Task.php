@@ -125,4 +125,14 @@ class Task
 
         return $this;
     }
+
+    public function getProjectId(): ?int
+    {
+        return $this->project?->getId();
+    }
+
+    public function getAssignedUserId(): ?int
+    {
+        return $this->assignedUser?->getId();
+    }
 }

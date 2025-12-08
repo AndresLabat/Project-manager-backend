@@ -22,7 +22,7 @@ class UserController extends ApiController
     {
         $users = $this->userManager->findAll();
         
-        return $this->respondWithSuccess('Users retrieved successfully', $users);
+        return $this->respondWithSuccess('Users retrieved successfully', $users, [], true);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
@@ -34,7 +34,7 @@ class UserController extends ApiController
             return $this->respondNotFound('User not found');
         }
         
-        return $this->respondWithSuccess('User retrieved successfully', $user);
+        return $this->respondWithSuccess('User retrieved successfully', $user, [], true);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]

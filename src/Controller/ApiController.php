@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 
 class ApiController extends AbstractController
 {
@@ -52,7 +53,7 @@ class ApiController extends AbstractController
     /**
      * Returns a JSON response with success message and optional data
      */
-    protected function respondWithSuccess(string $message, $data = null, array $headers = []): Response
+    protected function respondWithSuccess(string $message, $data = null, array $headers = [], bool $onlyTableFields = false): Response
     {
         $responseData = [
             'success' => true,
@@ -69,11 +70,41 @@ class ApiController extends AbstractController
             },
         ];
 
+        if ($onlyTableFields && $data !== null) {
+            $context = $this->getTableFieldsOnlyContext($data, $context);
+        }
+
         $json = $this->serializer->serialize($responseData, 'json', $context);
         
         return new Response($json, $this->getStatusCode(), array_merge([
             'Content-Type' => 'application/json'
         ], $headers));
+    }
+
+    /**
+     * Create a context that includes only the table fields (without relationship objects).
+     */
+    private function getTableFieldsOnlyContext($data, array $context): array
+    {
+        $sample = is_array($data) && !empty($data) ? $data[0] : $data;
+        
+        if ($sample === null) {
+            return $context;
+        }
+
+        $className = get_class($sample);
+        
+        $tableFields = [
+            'App\Entity\Task' => ['id', 'title', 'description', 'status', 'createdAt', 'dueDate', 'projectId', 'assignedUserId'],
+            'App\Entity\Project' => ['id', 'name', 'description', 'startDate', 'endDate'],
+            'App\Entity\User' => ['id', 'name', 'email', 'role'],
+        ];
+
+        if (isset($tableFields[$className])) {
+            $context[AbstractNormalizer::ATTRIBUTES] = $tableFields[$className];
+        }
+
+        return $context;
     }
 
     /**

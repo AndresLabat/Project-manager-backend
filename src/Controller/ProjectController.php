@@ -24,7 +24,7 @@ class ProjectController extends ApiController
     {
         $projects = $this->projectManager->findAll();
         
-        return $this->respondWithSuccess('Projects retrieved successfully', $projects);
+        return $this->respondWithSuccess('Projects retrieved successfully', $projects, [], true);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
@@ -36,7 +36,7 @@ class ProjectController extends ApiController
             return $this->respondNotFound('Project not found');
         }
         
-        return $this->respondWithSuccess('Project retrieved successfully', $project);
+        return $this->respondWithSuccess('Project retrieved successfully', $project, [], true);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]

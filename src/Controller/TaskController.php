@@ -26,7 +26,7 @@ class TaskController extends ApiController
     {
         $tasks = $this->taskManager->findAll();
         
-        return $this->respondWithSuccess('Tasks retrieved successfully', $tasks);
+        return $this->respondWithSuccess('Tasks retrieved successfully', $tasks, [], true);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
@@ -38,7 +38,7 @@ class TaskController extends ApiController
             return $this->respondNotFound('Task not found');
         }
         
-        return $this->respondWithSuccess('Task retrieved successfully', $task);
+        return $this->respondWithSuccess('Task retrieved successfully', $task, [], true);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
@@ -177,10 +177,9 @@ class TaskController extends ApiController
         try {
             $this->taskManager->unassignUser($task);
             
-            return $this->respondWithSuccess('User unassigned from task successfully', $task);
+            return $this->respondWithSuccess('User unassigned from task successfully', $task, [], true);
         } catch (\Exception $e) {
             return $this->setStatusCode(500)->respondWithErrors('Error unassigning user from task: ' . $e->getMessage());
         }
     }
 }
-

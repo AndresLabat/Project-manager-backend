@@ -21,6 +21,11 @@ class TaskManager
         return $this->taskRepository->findAll();
     }
 
+    public function findByFilters(?string $status = null, ?int $projectId = null, ?int $userId = null): array
+    {
+        return $this->taskRepository->findByFilters($status, $projectId, $userId);
+    }
+
     public function find(int $id): ?Task
     {
         return $this->taskRepository->find($id);

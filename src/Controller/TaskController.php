@@ -22,9 +22,21 @@ class TaskController extends ApiController
     }
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index()
+    public function index(Request $request)
     {
-        $tasks = $this->taskManager->findAll();
+        $status = $request->query->get('status');
+        $projectId = $request->query->get('projectId');
+        $userId = $request->query->get('userId');
+        
+        $projectId = $projectId !== null ? (int) $projectId : null;
+        $userId = $userId !== null ? (int) $userId : null;
+        
+        // If any filter is provided, use filtered search
+        if ($status !== null || $projectId !== null || $userId !== null) {
+            $tasks = $this->taskManager->findByFilters($status, $projectId, $userId);
+        } else {
+            $tasks = $this->taskManager->findAll();
+        }
         
         return $this->respondWithSuccess('Tasks retrieved successfully', $tasks, [], true);
     }

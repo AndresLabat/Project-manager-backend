@@ -16,6 +16,31 @@ class TaskRepository extends ServiceEntityRepository
         parent::__construct($registry, Task::class);
     }
 
+    /**
+     * Find tasks filtered by status, project, or assigned user
+     */
+    public function findByFilters(?string $status = null, ?int $projectId = null, ?int $userId = null): array
+    {
+        $qb = $this->createQueryBuilder('t');
+
+        if ($status !== null) {
+            $qb->andWhere('t.status = :status')
+               ->setParameter('status', $status);
+        }
+
+        if ($projectId !== null) {
+            $qb->andWhere('t.project = :projectId')
+               ->setParameter('projectId', $projectId);
+        }
+
+        if ($userId !== null) {
+            $qb->andWhere('t.assignedUser = :userId')
+               ->setParameter('userId', $userId);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
     //    /**
     //     * @return Task[] Returns an array of Task objects
     //     */

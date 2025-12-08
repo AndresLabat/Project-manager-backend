@@ -70,6 +70,12 @@ class UserController extends ApiController
         
         $data = json_decode($request->getContent(), true);
         
+        // Prevent password updates through this endpoint
+        // Users can only change their own password via /api/profile/password
+        if (isset($data['password'])) {
+            return $this->setStatusCode(400)->respondWithErrors('Password cannot be updated through this endpoint. Use /api/profile/password to change your own password.');
+        }
+        
         try {
             $user = $this->userManager->update($user, $data);
             

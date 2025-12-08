@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Service\ValidationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,7 +19,8 @@ class ProfileController extends ApiController
     public function __construct(
         SerializerInterface $serializer,
         private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
+        private ValidationService $validationService
     ) {
         parent::__construct($serializer);
     }
@@ -52,8 +54,8 @@ class ProfileController extends ApiController
             return $this->setStatusCode(400)->respondWithErrors('Missing required field: password');
         }
         
-        if (empty($data['password'])) {
-            return $this->setStatusCode(400)->respondWithErrors('Password cannot be empty');
+        if ($error = $this->validationService->validatePassword($data['password'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
         }
         
         // Hash and set the new password

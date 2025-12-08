@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Manager\TaskManager;
 use App\Manager\ProjectManager;
 use App\Manager\UserManager;
+use App\Service\ValidationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -16,7 +17,8 @@ class TaskController extends ApiController
         SerializerInterface $serializer,
         private TaskManager $taskManager,
         private ProjectManager $projectManager,
-        private UserManager $userManager
+        private UserManager $userManager,
+        private ValidationService $validationService
     ) {
         parent::__construct($serializer);
     }
@@ -64,6 +66,28 @@ class TaskController extends ApiController
             return $this->setStatusCode(400)->respondWithErrors('Missing required fields: title, projectId');
         }
         
+        if ($error = $this->validationService->validateTitle($data['title'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
+        if (isset($data['description'])) {
+            if ($error = $this->validationService->validateDescription($data['description'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['status'])) {
+            if ($error = $this->validationService->validateTaskStatus($data['status'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['dueDate'])) {
+            if ($error = $this->validationService->validateDate($data['dueDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
         $project = $this->projectManager->find($data['projectId']);
         if (!$project) {
             return $this->respondNotFound('Project not found');
@@ -102,6 +126,30 @@ class TaskController extends ApiController
         }
         
         $data = json_decode($request->getContent(), true);
+        
+        if (isset($data['title'])) {
+            if ($error = $this->validationService->validateTitle($data['title'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['description'])) {
+            if ($error = $this->validationService->validateDescription($data['description'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['status'])) {
+            if ($error = $this->validationService->validateTaskStatus($data['status'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['dueDate'])) {
+            if ($error = $this->validationService->validateDate($data['dueDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
         
         if (isset($data['projectId'])) {
             $project = $this->projectManager->find($data['projectId']);

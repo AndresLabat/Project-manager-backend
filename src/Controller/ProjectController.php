@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Manager\ProjectManager;
 use App\Manager\UserManager;
+use App\Service\ValidationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -14,7 +15,8 @@ class ProjectController extends ApiController
     public function __construct(
         SerializerInterface $serializer,
         private ProjectManager $projectManager,
-        private UserManager $userManager
+        private UserManager $userManager,
+        private ValidationService $validationService
     ) {
         parent::__construct($serializer);
     }
@@ -50,6 +52,28 @@ class ProjectController extends ApiController
             return $this->setStatusCode(400)->respondWithErrors('Missing required field: name');
         }
         
+        if ($error = $this->validationService->validateName($data['name'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
+        if (isset($data['description'])) {
+            if ($error = $this->validationService->validateDescription($data['description'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['startDate'])) {
+            if ($error = $this->validationService->validateDate($data['startDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['endDate'])) {
+            if ($error = $this->validationService->validateDate($data['endDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
         try {
             $project = $this->projectManager->create($data);
             
@@ -71,6 +95,30 @@ class ProjectController extends ApiController
         }
         
         $data = json_decode($request->getContent(), true);
+        
+        if (isset($data['name'])) {
+            if ($error = $this->validationService->validateName($data['name'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['description'])) {
+            if ($error = $this->validationService->validateDescription($data['description'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['startDate'])) {
+            if ($error = $this->validationService->validateDate($data['startDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['endDate'])) {
+            if ($error = $this->validationService->validateDate($data['endDate'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
         
         try {
             $project = $this->projectManager->update($project, $data);

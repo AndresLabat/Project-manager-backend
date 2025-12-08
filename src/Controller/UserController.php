@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Manager\UserManager;
+use App\Service\ValidationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -12,7 +13,8 @@ class UserController extends ApiController
 {
     public function __construct(
         SerializerInterface $serializer,
-        private UserManager $userManager
+        private UserManager $userManager,
+        private ValidationService $validationService
     ) {
         parent::__construct($serializer);
     }
@@ -48,6 +50,18 @@ class UserController extends ApiController
             return $this->setStatusCode(400)->respondWithErrors('Missing required fields: name, email, role');
         }
         
+        if ($error = $this->validationService->validateEmail($data['email'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
+        if ($error = $this->validationService->validateName($data['name'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
+        if ($error = $this->validationService->validateRole($data['role'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
         try {
             $user = $this->userManager->create($data);
             
@@ -74,6 +88,24 @@ class UserController extends ApiController
         // Users can only change their own password via /api/profile/password
         if (isset($data['password'])) {
             return $this->setStatusCode(400)->respondWithErrors('Password cannot be updated through this endpoint. Use /api/profile/password to change your own password.');
+        }
+        
+        if (isset($data['email'])) {
+            if ($error = $this->validationService->validateEmail($data['email'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['name'])) {
+            if ($error = $this->validationService->validateName($data['name'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+        }
+        
+        if (isset($data['role'])) {
+            if ($error = $this->validationService->validateRole($data['role'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
         }
         
         try {

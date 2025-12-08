@@ -30,6 +30,7 @@ class UserManager
         $user->setName($data['name']);
         $user->setEmail($data['email']);
         $user->setRole($data['role']);
+        $user->setPassword($data['password']);
 
         $this->entityManager->persist($user);
         $this->entityManager->flush();

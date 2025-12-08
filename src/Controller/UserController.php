@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Manager\UserManager;
 use App\Service\ValidationService;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 
@@ -14,7 +15,8 @@ class UserController extends ApiController
     public function __construct(
         SerializerInterface $serializer,
         private UserManager $userManager,
-        private ValidationService $validationService
+        private ValidationService $validationService,
+        private UserPasswordHasherInterface $passwordHasher
     ) {
         parent::__construct($serializer);
     }
@@ -46,8 +48,8 @@ class UserController extends ApiController
         
         $data = json_decode($request->getContent(), true);
         
-        if (!isset($data['name']) || !isset($data['email']) || !isset($data['role'])) {
-            return $this->setStatusCode(400)->respondWithErrors('Missing required fields: name, email, role');
+        if (!isset($data['name']) || !isset($data['email']) || !isset($data['role']) || !isset($data['password'])) {
+            return $this->setStatusCode(400)->respondWithErrors('Missing required fields: name, email, role, password');
         }
         
         if ($error = $this->validationService->validateEmail($data['email'])) {
@@ -61,6 +63,15 @@ class UserController extends ApiController
         if ($error = $this->validationService->validateRole($data['role'])) {
             return $this->setStatusCode(400)->respondWithErrors($error);
         }
+        
+        if ($error = $this->validationService->validatePassword($data['password'])) {
+            return $this->setStatusCode(400)->respondWithErrors($error);
+        }
+        
+        // Hash password before passing to manager
+        $user = new \App\Entity\User();
+        $hashedPassword = $this->passwordHasher->hashPassword($user, $data['password']);
+        $data['password'] = $hashedPassword;
         
         try {
             $user = $this->userManager->create($data);

@@ -5,68 +5,54 @@ namespace App\Controller;
 use App\Manager\TaskManager;
 use App\Manager\ProjectManager;
 use App\Manager\UserManager;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/api/tasks', name: 'api_tasks_')]
-class TaskController extends AbstractController
+class TaskController extends ApiController
 {
     public function __construct(
+        SerializerInterface $serializer,
         private TaskManager $taskManager,
         private ProjectManager $projectManager,
         private UserManager $userManager
     ) {
+        parent::__construct($serializer);
     }
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index()
     {
         $tasks = $this->taskManager->findAll();
         
-        return $this->json([
-            'success' => true,
-            'data' => array_map([$this, 'serializeTask'], $tasks)
-        ]);
+        return $this->respondWithSuccess('Tasks retrieved successfully', $tasks);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(int $id): JsonResponse
+    public function show(int $id)
     {
         $task = $this->taskManager->find($id);
         
         if (!$task) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Task not found'
-            ], 404);
+            return $this->respondNotFound('Task not found');
         }
         
-        return $this->json([
-            'success' => true,
-            'data' => $this->serializeTask($task)
-        ]);
+        return $this->respondWithSuccess('Task retrieved successfully', $task);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
-    public function create(Request $request): JsonResponse
+    public function create(Request $request)
     {
         $data = json_decode($request->getContent(), true);
         
         if (!isset($data['title']) || !isset($data['projectId'])) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Missing required fields: title, projectId'
-            ], 400);
+            return $this->setStatusCode(400)->respondWithErrors('Missing required fields: title, projectId');
         }
         
         $project = $this->projectManager->find($data['projectId']);
         if (!$project) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Project not found'
-            ], 404);
+            return $this->respondNotFound('Project not found');
         }
         
         $data['project'] = $project;
@@ -75,10 +61,7 @@ class TaskController extends AbstractController
         if (isset($data['userId'])) {
             $user = $this->userManager->find($data['userId']);
             if (!$user) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'User not found'
-                ], 404);
+                return $this->respondNotFound('User not found');
             }
             $data['assignedUser'] = $user;
             unset($data['userId']);
@@ -87,29 +70,19 @@ class TaskController extends AbstractController
         try {
             $task = $this->taskManager->create($data);
             
-            return $this->json([
-                'success' => true,
-                'message' => 'Task created successfully',
-                'data' => $this->serializeTask($task)
-            ], 201);
+            return $this->respondCreated($task, 'Task created successfully');
         } catch (\Exception $e) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Error creating task: ' . $e->getMessage()
-            ], 500);
+            return $this->setStatusCode(500)->respondWithErrors('Error creating task: ' . $e->getMessage());
         }
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT'])]
-    public function update(int $id, Request $request): JsonResponse
+    public function update(int $id, Request $request)
     {
         $task = $this->taskManager->find($id);
         
         if (!$task) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Task not found'
-            ], 404);
+            return $this->respondNotFound('Task not found');
         }
         
         $data = json_decode($request->getContent(), true);
@@ -117,10 +90,7 @@ class TaskController extends AbstractController
         if (isset($data['projectId'])) {
             $project = $this->projectManager->find($data['projectId']);
             if (!$project) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'Project not found'
-                ], 404);
+                return $this->respondNotFound('Project not found');
             }
             $data['project'] = $project;
             unset($data['projectId']);
@@ -129,10 +99,7 @@ class TaskController extends AbstractController
         if (isset($data['userId'])) {
             $user = $this->userManager->find($data['userId']);
             if (!$user) {
-                return $this->json([
-                    'success' => false,
-                    'message' => 'User not found'
-                ], 404);
+                return $this->respondNotFound('User not found');
             }
             $data['assignedUser'] = $user;
             unset($data['userId']);
@@ -141,135 +108,79 @@ class TaskController extends AbstractController
         try {
             $task = $this->taskManager->update($task, $data);
             
-            return $this->json([
-                'success' => true,
-                'message' => 'Task updated successfully',
-                'data' => $this->serializeTask($task)
-            ]);
+            return $this->respondWithSuccess('Task updated successfully', $task);
         } catch (\Exception $e) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Error updating task: ' . $e->getMessage()
-            ], 500);
+            return $this->setStatusCode(500)->respondWithErrors('Error updating task: ' . $e->getMessage());
         }
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(int $id): JsonResponse
+    public function delete(int $id)
     {
         $task = $this->taskManager->find($id);
         
         if (!$task) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Task not found'
-            ], 404);
+            return $this->respondNotFound('Task not found');
         }
         
         try {
             $this->taskManager->delete($task);
             
-            return $this->json([
-                'success' => true,
-                'message' => 'Task deleted successfully'
-            ]);
+            return $this->respondWithSuccess('Task deleted successfully');
         } catch (\Exception $e) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Error deleting task: ' . $e->getMessage()
-            ], 500);
+            return $this->setStatusCode(500)->respondWithErrors('Error deleting task: ' . $e->getMessage());
         }
     }
 
     #[Route('/{id}/assign', name: 'assign_user', methods: ['POST'])]
-    public function assignUser(int $id, Request $request): JsonResponse
+    public function assignUser(int $id, Request $request)
     {
         $task = $this->taskManager->find($id);
         
         if (!$task) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Task not found'
-            ], 404);
+            return $this->respondNotFound('Task not found');
         }
         
         $data = json_decode($request->getContent(), true);
         
         if (!isset($data['userId'])) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Missing required field: userId'
-            ], 400);
+            return $this->setStatusCode(400)->respondWithErrors('Missing required field: userId');
         }
         
         $user = $this->userManager->find($data['userId']);
         
         if (!$user) {
-            return $this->json([
-                'success' => false,
-                'message' => 'User not found'
-            ], 404);
+            return $this->respondNotFound('User not found');
         }
         
         try {
             $this->taskManager->assignUser($task, $user);
             
-            return $this->json([
-                'success' => true,
-                'message' => 'User assigned to task successfully',
-                'data' => [
-                    'taskId' => $task->getId(),
-                    'userId' => $user->getId()
-                ]
+            return $this->respondWithSuccess('User assigned to task successfully', [
+                'taskId' => $task->getId(),
+                'userId' => $user->getId()
             ]);
         } catch (\Exception $e) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Error assigning user to task: ' . $e->getMessage()
-            ], 500);
+            return $this->setStatusCode(500)->respondWithErrors('Error assigning user to task: ' . $e->getMessage());
         }
     }
 
     #[Route('/{id}/unassign', name: 'unassign_user', methods: ['POST'])]
-    public function unassignUser(int $id): JsonResponse
+    public function unassignUser(int $id)
     {
         $task = $this->taskManager->find($id);
         
         if (!$task) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Task not found'
-            ], 404);
+            return $this->respondNotFound('Task not found');
         }
         
         try {
             $this->taskManager->unassignUser($task);
             
-            return $this->json([
-                'success' => true,
-                'message' => 'User unassigned from task successfully',
-                'data' => $this->serializeTask($task)
-            ]);
+            return $this->respondWithSuccess('User unassigned from task successfully', $task);
         } catch (\Exception $e) {
-            return $this->json([
-                'success' => false,
-                'message' => 'Error unassigning user from task: ' . $e->getMessage()
-            ], 500);
+            return $this->setStatusCode(500)->respondWithErrors('Error unassigning user from task: ' . $e->getMessage());
         }
-    }
-
-    private function serializeTask(\App\Entity\Task $task): array
-    {
-        return [
-            'id' => $task->getId(),
-            'title' => $task->getTitle(),
-            'description' => $task->getDescription(),
-            'status' => $task->getStatus(),
-            'createdAt' => $task->getCreatedAt()?->format(DATE_ATOM),
-            'dueDate' => $task->getDueDate()?->format(DATE_ATOM),
-            'projectId' => $task->getProject()?->getId(),
-            'assignedUserId' => $task->getAssignedUser()?->getId(),
-        ];
     }
 }
 

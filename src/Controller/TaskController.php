@@ -44,6 +44,8 @@ class TaskController extends ApiController
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $data = json_decode($request->getContent(), true);
         
         if (!isset($data['title']) || !isset($data['projectId'])) {
@@ -79,6 +81,8 @@ class TaskController extends ApiController
     #[Route('/{id}', name: 'update', methods: ['PUT'])]
     public function update(int $id, Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $task = $this->taskManager->find($id);
         
         if (!$task) {
@@ -117,6 +121,8 @@ class TaskController extends ApiController
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(int $id)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $task = $this->taskManager->find($id);
         
         if (!$task) {
@@ -135,6 +141,8 @@ class TaskController extends ApiController
     #[Route('/{id}/assign', name: 'assign_user', methods: ['POST'])]
     public function assignUser(int $id, Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $task = $this->taskManager->find($id);
         
         if (!$task) {
@@ -168,6 +176,8 @@ class TaskController extends ApiController
     #[Route('/{id}/unassign', name: 'unassign_user', methods: ['POST'])]
     public function unassignUser(int $id)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $task = $this->taskManager->find($id);
         
         if (!$task) {

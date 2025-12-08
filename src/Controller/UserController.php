@@ -40,6 +40,8 @@ class UserController extends ApiController
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $data = json_decode($request->getContent(), true);
         
         if (!isset($data['name']) || !isset($data['email']) || !isset($data['role'])) {
@@ -58,6 +60,8 @@ class UserController extends ApiController
     #[Route('/{id}', name: 'update', methods: ['PUT'])]
     public function update(int $id, Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $user = $this->userManager->find($id);
         
         if (!$user) {
@@ -78,6 +82,8 @@ class UserController extends ApiController
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(int $id)
     {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        
         $user = $this->userManager->find($id);
         
         if (!$user) {

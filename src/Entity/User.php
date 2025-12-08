@@ -169,7 +169,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     public function getRoles(): array
     {
-        return [$this->role ?? 'ROLE_USER'];
+        $role = $this->role ?? 'user';
+        
+        if (!str_starts_with($role, 'ROLE_')) {
+            $role = 'ROLE_' . strtoupper($role);
+        }
+        
+        return [$role];
     }
 
     /**

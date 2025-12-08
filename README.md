@@ -17,7 +17,7 @@ Desarrollada con PHP 8.2+, Symfony 7.4, JWT Authentication y Doctrine ORM
 
 ## 📋 Sobre esta Prueba Técnica
 
-Este proyecto ha sido desarrollado como **prueba técnica** para <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">**Quasar Dynamics**</a>, una consultoría tecnológica especializada en:
+Este proyecto ha sido desarrollado como **prueba técnica** para **<a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">Quasar Dynamics</a>**, una consultoría tecnológica especializada en:
 
 - 💻 **Desarrollo de software a medida** - Aplicaciones web escalables y funcionales
 - 🚀 **Innovación tecnológica** - Realidad extendida (XR), VR, AR, MR
@@ -449,7 +449,7 @@ Esta API REST demuestra las siguientes capacidades técnicas implementadas para 
 
 ## 👨‍💻 Autor
 
-**Andrés Labat**
+**Andrés Labat Beltrán**
 
 Desarrollado usando Symfony 7.4
 

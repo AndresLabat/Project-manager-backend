@@ -38,8 +38,8 @@ class ProfileController extends ApiController
         return $this->respondWithSuccess('Profile retrieved successfully', $user);
     }
 
-    #[Route('/password', name: 'update_password', methods: ['PUT'])]
-    public function updatePassword(Request $request): JsonResponse
+    #[Route('', name: 'update', methods: ['PUT'])]
+    public function update(Request $request): Response
     {
         /** @var User $user */
         $user = $this->getUser();
@@ -50,21 +50,34 @@ class ProfileController extends ApiController
         
         $data = json_decode($request->getContent(), true);
         
-        if (!isset($data['password'])) {
-            return $this->setStatusCode(400)->respondWithErrors('Missing required field: password');
+        if (isset($data['name'])) {
+            if ($error = $this->validationService->validateName($data['name'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+            $user->setName($data['name']);
         }
         
-        if ($error = $this->validationService->validatePassword($data['password'])) {
-            return $this->setStatusCode(400)->respondWithErrors($error);
+        if (isset($data['email'])) {
+            if ($error = $this->validationService->validateEmail($data['email'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+            $user->setEmail($data['email']);
         }
         
-        // Hash and set the new password
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $data['password']);
-        $user->setPassword($hashedPassword);
+        if (isset($data['password'])) {
+            if ($error = $this->validationService->validatePassword($data['password'])) {
+                return $this->setStatusCode(400)->respondWithErrors($error);
+            }
+            $hashedPassword = $this->passwordHasher->hashPassword($user, $data['password']);
+            $user->setPassword($hashedPassword);
+        }
+        
+        // Note: role cannot be changed through profile endpoint (only through /api/users/{id} by admin)
+        // Note: If email is changed, current JWT token will become invalid. User must login again.
         
         $this->entityManager->flush();
         
-        return $this->respondWithSuccess('Password updated successfully');
+        return $this->respondWithSuccess('Profile updated successfully', $user);
     }
 }
 

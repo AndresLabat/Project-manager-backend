@@ -48,8 +48,8 @@ class UserController extends ApiController
         
         $data = json_decode($request->getContent(), true);
         
-        if (!isset($data['name']) || !isset($data['email']) || !isset($data['role']) || !isset($data['password'])) {
-            return $this->setStatusCode(400)->respondWithErrors('Missing required fields: name, email, role, password');
+        if (!isset($data['name']) || !isset($data['email']) || !isset($data['password'])) {
+            return $this->setStatusCode(400)->respondWithErrors('Missing required fields: name, email, password');
         }
         
         if ($error = $this->validationService->validateEmail($data['email'])) {
@@ -60,13 +60,14 @@ class UserController extends ApiController
             return $this->setStatusCode(400)->respondWithErrors($error);
         }
         
-        if ($error = $this->validationService->validateRole($data['role'])) {
-            return $this->setStatusCode(400)->respondWithErrors($error);
-        }
-        
         if ($error = $this->validationService->validatePassword($data['password'])) {
             return $this->setStatusCode(400)->respondWithErrors($error);
         }
+        
+        // Role is always set to 'user' by default for security
+        // Only admins can change it later via PUT /api/users/{id}
+        unset($data['role']);
+        $data['role'] = 'user';
         
         // Hash password before passing to manager
         $user = new \App\Entity\User();
@@ -95,11 +96,8 @@ class UserController extends ApiController
         
         $data = json_decode($request->getContent(), true);
         
-        // Prevent password updates through this endpoint
-        // Users can only change their own password via /api/profile/password
-        if (isset($data['password'])) {
-            return $this->setStatusCode(400)->respondWithErrors('Password cannot be updated through this endpoint. Use /api/profile/password to change your own password.');
-        }
+        // Passwords can only be changed via /api/profile or /api/profile/password
+        unset($data['password']);
         
         if (isset($data['email'])) {
             if ($error = $this->validationService->validateEmail($data['email'])) {

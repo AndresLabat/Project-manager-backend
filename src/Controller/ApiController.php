@@ -88,7 +88,7 @@ class ApiController extends AbstractController
     {
         $sample = is_array($data) && !empty($data) ? $data[0] : $data;
         
-        if ($sample === null) {
+        if ($sample === null || !is_object($sample)) {
             return $context;
         }
 

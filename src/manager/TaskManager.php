@@ -38,13 +38,13 @@ class TaskManager
         $task->setStatus($data['status'] ?? 'Pendiente');
         
         if (isset($data['createdAt'])) {
-            $task->setCreatedAt($data['createdAt']);
+            $task->setCreatedAt($this->toDateTime($data['createdAt']));
         } else {
             $task->setCreatedAt(new \DateTime());
         }
         
         if (isset($data['dueDate'])) {
-            $task->setDueDate($data['dueDate']);
+            $task->setDueDate($this->toDateTime($data['dueDate']));
         }
         
         if (isset($data['project'])) {
@@ -73,7 +73,7 @@ class TaskManager
             $task->setStatus($data['status']);
         }
         if (isset($data['dueDate'])) {
-            $task->setDueDate($data['dueDate']);
+            $task->setDueDate($this->toDateTime($data['dueDate']));
         }
         if (isset($data['project'])) {
             $task->setProject($data['project']);
@@ -103,6 +103,23 @@ class TaskManager
     {
         $task->setAssignedUser(null);
         $this->entityManager->flush();
+    }
+
+    private function toDateTime(mixed $value): ?\DateTime
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if ($value instanceof \DateTime) {
+            return $value;
+        }
+
+        try {
+            return new \DateTime((string) $value);
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
 }
 

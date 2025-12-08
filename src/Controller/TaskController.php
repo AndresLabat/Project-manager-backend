@@ -27,7 +27,7 @@ class TaskController extends AbstractController
         
         return $this->json([
             'success' => true,
-            'data' => $tasks
+            'data' => array_map([$this, 'serializeTask'], $tasks)
         ]);
     }
 
@@ -45,7 +45,7 @@ class TaskController extends AbstractController
         
         return $this->json([
             'success' => true,
-            'data' => $task
+            'data' => $this->serializeTask($task)
         ]);
     }
 
@@ -90,7 +90,7 @@ class TaskController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'Task created successfully',
-                'data' => $task
+                'data' => $this->serializeTask($task)
             ], 201);
         } catch (\Exception $e) {
             return $this->json([
@@ -144,7 +144,7 @@ class TaskController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'Task updated successfully',
-                'data' => $task
+                'data' => $this->serializeTask($task)
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -217,7 +217,10 @@ class TaskController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'User assigned to task successfully',
-                'data' => $task
+                'data' => [
+                    'taskId' => $task->getId(),
+                    'userId' => $user->getId()
+                ]
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -245,7 +248,7 @@ class TaskController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'User unassigned from task successfully',
-                'data' => $task
+                'data' => $this->serializeTask($task)
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -253,6 +256,20 @@ class TaskController extends AbstractController
                 'message' => 'Error unassigning user from task: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    private function serializeTask(\App\Entity\Task $task): array
+    {
+        return [
+            'id' => $task->getId(),
+            'title' => $task->getTitle(),
+            'description' => $task->getDescription(),
+            'status' => $task->getStatus(),
+            'createdAt' => $task->getCreatedAt()?->format(DATE_ATOM),
+            'dueDate' => $task->getDueDate()?->format(DATE_ATOM),
+            'projectId' => $task->getProject()?->getId(),
+            'assignedUserId' => $task->getAssignedUser()?->getId(),
+        ];
     }
 }
 

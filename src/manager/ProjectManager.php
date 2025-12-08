@@ -34,10 +34,10 @@ class ProjectManager
             $project->setDescription($data['description']);
         }
         if (isset($data['startDate'])) {
-            $project->setStartDate($data['startDate']);
+            $project->setStartDate($this->toDateTime($data['startDate']));
         }
         if (isset($data['endDate'])) {
-            $project->setEndDate($data['endDate']);
+            $project->setEndDate($this->toDateTime($data['endDate']));
         }
 
         $this->entityManager->persist($project);
@@ -55,10 +55,10 @@ class ProjectManager
             $project->setDescription($data['description']);
         }
         if (isset($data['startDate'])) {
-            $project->setStartDate($data['startDate']);
+            $project->setStartDate($this->toDateTime($data['startDate']));
         }
         if (isset($data['endDate'])) {
-            $project->setEndDate($data['endDate']);
+            $project->setEndDate($this->toDateTime($data['endDate']));
         }
 
         $this->entityManager->flush();
@@ -82,6 +82,23 @@ class ProjectManager
     {
         $project->removeUser($user);
         $this->entityManager->flush();
+    }
+
+    private function toDateTime(mixed $value): ?\DateTime
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if ($value instanceof \DateTime) {
+            return $value;
+        }
+
+        try {
+            return new \DateTime((string) $value);
+        } catch (\Exception $e) {
+            throw $e;
+        }
     }
 }
 

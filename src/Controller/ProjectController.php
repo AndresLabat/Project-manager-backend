@@ -22,10 +22,11 @@ class ProjectController extends AbstractController
     public function index(): JsonResponse
     {
         $projects = $this->projectManager->findAll();
+        $serializedProjects = array_map([$this, 'serializeProject'], $projects);
         
         return $this->json([
             'success' => true,
-            'data' => $projects
+            'data' => $serializedProjects
         ]);
     }
 
@@ -43,7 +44,7 @@ class ProjectController extends AbstractController
         
         return $this->json([
             'success' => true,
-            'data' => $project
+            'data' => $this->serializeProject($project)
         ]);
     }
 
@@ -65,7 +66,7 @@ class ProjectController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'Project created successfully',
-                'data' => $project
+                'data' => $this->serializeProject($project)
             ], 201);
         } catch (\Exception $e) {
             return $this->json([
@@ -95,7 +96,7 @@ class ProjectController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'Project updated successfully',
-                'data' => $project
+                'data' => $this->serializeProject($project)
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -168,7 +169,10 @@ class ProjectController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'User added to project successfully',
-                'data' => $project
+                'data' => [
+                    'projectId' => $project->getId(),
+                    'userId' => $user->getId()
+                ]
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -212,6 +216,37 @@ class ProjectController extends AbstractController
                 'message' => 'Error removing user from project: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    private function serializeProject(\App\Entity\Project $project): array
+    {
+        $users = [];
+        foreach ($project->getUsers() as $user) {
+            $users[] = [
+                'id' => $user->getId(),
+                'name' => $user->getName(),
+                'email' => $user->getEmail(),
+            ];
+        }
+
+        $tasks = [];
+        foreach ($project->getTasks() as $task) {
+            $tasks[] = [
+                'id' => $task->getId(),
+                'title' => $task->getTitle(),
+                'status' => $task->getStatus(),
+            ];
+        }
+
+        return [
+            'id' => $project->getId(),
+            'name' => $project->getName(),
+            'description' => $project->getDescription(),
+            'startDate' => $project->getStartDate()?->format(\DateTime::ATOM),
+            'endDate' => $project->getEndDate()?->format(\DateTime::ATOM),
+            'users' => $users,
+            'tasks' => $tasks,
+        ];
     }
 }
 

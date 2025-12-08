@@ -20,10 +20,11 @@ class UserController extends AbstractController
     public function index(): JsonResponse
     {
         $users = $this->userManager->findAll();
+        $serializedUsers = array_map([$this, 'serializeUser'], $users);
         
         return $this->json([
             'success' => true,
-            'data' => $users
+            'data' => $serializedUsers
         ]);
     }
 
@@ -41,7 +42,7 @@ class UserController extends AbstractController
         
         return $this->json([
             'success' => true,
-            'data' => $user
+            'data' => $this->serializeUser($user)
         ]);
     }
 
@@ -63,7 +64,7 @@ class UserController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'User created successfully',
-                'data' => $user
+                'data' => $this->serializeUser($user)
             ], 201);
         } catch (\Exception $e) {
             return $this->json([
@@ -93,7 +94,7 @@ class UserController extends AbstractController
             return $this->json([
                 'success' => true,
                 'message' => 'User updated successfully',
-                'data' => $user
+                'data' => $this->serializeUser($user)
             ]);
         } catch (\Exception $e) {
             return $this->json([
@@ -128,6 +129,34 @@ class UserController extends AbstractController
                 'message' => 'Error deleting user: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    private function serializeUser(\App\Entity\User $user): array
+    {
+        $projects = [];
+        foreach ($user->getProjects() as $project) {
+            $projects[] = [
+                'id' => $project->getId(),
+                'name' => $project->getName(),
+            ];
+        }
+
+        $tasks = [];
+        foreach ($user->getTasks() as $task) {
+            $tasks[] = [
+                'id' => $task->getId(),
+                'title' => $task->getTitle(),
+            ];
+        }
+
+        return [
+            'id' => $user->getId(),
+            'name' => $user->getName(),
+            'email' => $user->getEmail(),
+            'role' => $user->getRole(),
+            'projects' => $projects,
+            'tasks' => $tasks,
+        ];
     }
 }
 

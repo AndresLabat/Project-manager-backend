@@ -23,7 +23,7 @@ Este proyecto ha sido desarrollado como **prueba técnica** para **<a href="http
 - 🚀 **Innovación tecnológica** - Realidad extendida (XR), VR, AR, MR
 - 🎬 **Producción audiovisual** - Vídeo y modelado 3D de alto impacto
 
-**Quasar Dynamics** - *Non sufficit orbis* (El mundo no es suficiente)  
+**Quasar Dynamics** - *Non sufficit orbis* (El mundo no es suficiente)
 > Transformamos visión tecnológica en resultados reales.
 
 📍 **Valencia, España** | 🌐 <a href="https://quasardynamics.com/" target="_blank" rel="noopener noreferrer">quasardynamics.com</a> | 📧 info@quasardynamics.com
